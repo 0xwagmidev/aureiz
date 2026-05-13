@@ -1,1183 +1,777 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>AURÉIZ — Define Your Era</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,wght@0,200;0,300;0,400;0,500;0,600;1,200;1,300&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet"/>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --black:#000;--white:#fff;
+      --purple:#6B2FBF;--purple2:#8B3FDF;--purple-glow:rgba(107,47,191,.4);
+      --gold:#C4A35A;--gold2:#E2C47A;
+      --g950:#050505;--g900:#0C0C0C;--g850:#111;--g800:#161616;--g700:#1E1E1E;--g600:#2A2A2A;--g400:#555;--g300:#888;--g200:#AAA;
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',sans-serif;background:var(--black);color:var(--white);overflow-x:hidden;cursor:none}
 
-    :root {
-      --black: #000;
-      --white: #fff;
-      --off-white: #F5F2ED;
-      --purple: #8B2FC9;
-      --purple-dark: #5A1B8A;
-      --purple-glow: rgba(139, 47, 201, 0.4);
-      --gold: #C4A35A;
-      --gold-light: #E2C47A;
-      --gray-950: #050505;
-      --gray-900: #0C0C0C;
-      --gray-850: #111;
-      --gray-800: #161616;
-      --gray-700: #1E1E1E;
-      --gray-500: #3A3A3A;
-      --gray-400: #555;
-      --gray-300: #888;
-      --gray-200: #AAA;
-    }
+    /* GRAIN */
+    .grain{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.032;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size:160px 160px;animation:grainAnim .35s steps(2) infinite}
+    @keyframes grainAnim{0%{transform:translate(0,0)}25%{transform:translate(-2px,2px)}50%{transform:translate(2px,-2px)}75%{transform:translate(-1px,-2px)}100%{transform:translate(2px,1px)}}
 
-    html { scroll-behavior: smooth; font-size: 16px; }
+    /* CURSOR */
+    .cur,.cur-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);border-radius:50%;will-change:transform}
+    .cur{width:8px;height:8px;background:var(--white);mix-blend-mode:difference;transition:width .15s,height .15s}
+    .cur-ring{width:32px;height:32px;border:1px solid rgba(255,255,255,.4);transition:width .2s,height .2s,border-color .2s}
+    .cur.h{width:14px;height:14px}.cur-ring.h{width:52px;height:52px;border-color:rgba(196,163,90,.7)}
+    ::-webkit-scrollbar{width:2px}::-webkit-scrollbar-track{background:var(--black)}::-webkit-scrollbar-thumb{background:var(--purple)}
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--black);
-      color: var(--white);
-      overflow-x: hidden;
-      cursor: none;
-    }
+    /* PRELOADER */
+    #pre{position:fixed;inset:0;z-index:100000;background:var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s ease,visibility .7s ease}
+    #pre.out{opacity:0;visibility:hidden}
+    .pre-logo{width:min(420px,65vw);filter:invert(1);opacity:0;animation:preIn 1s .2s cubic-bezier(.16,1,.3,1) forwards}
+    .pre-track{margin-top:44px;width:min(180px,45vw);height:1px;background:rgba(255,255,255,.08);overflow:hidden}
+    .pre-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--gold));animation:preFill 1.7s ease forwards;width:0}
+    @keyframes preIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+    @keyframes preFill{to{width:100%}}
 
-    /* ── GRAIN OVERLAY ── */
-    .grain {
-      position: fixed; inset: 0; z-index: 9998;
-      pointer-events: none;
-      opacity: 0.035;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-      background-size: 180px 180px;
-      animation: grainShift 0.4s steps(2) infinite;
-    }
-    @keyframes grainShift {
-      0%  { transform: translate(0,0); }
-      25% { transform: translate(-3px, 2px); }
-      50% { transform: translate(2px, -2px); }
-      75% { transform: translate(-2px, -3px); }
-      100%{ transform: translate(3px, 1px); }
-    }
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:26px 56px;transition:padding .4s,background .4s,border-color .4s;border-bottom:1px solid transparent}
+    nav.sc{padding:14px 56px;background:rgba(0,0,0,.9);backdrop-filter:blur(20px);border-color:rgba(255,255,255,.06)}
+    .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:25px;letter-spacing:7px;text-decoration:none;background:linear-gradient(120deg,#fff 20%,var(--gold2) 60%,#fff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .nav-links{display:flex;gap:36px;list-style:none}
+    .nav-links a{color:rgba(255,255,255,.5);text-decoration:none;font-size:10px;font-weight:500;letter-spacing:3.5px;text-transform:uppercase;transition:color .25s;position:relative}
+    .nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s}
+    .nav-links a:hover{color:#fff}.nav-links a:hover::after{width:100%}
+    .nav-r{display:flex;align-items:center;gap:16px}
+    .nav-join{background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);padding:9px 22px;font-family:'Inter',sans-serif;font-size:10px;font-weight:500;letter-spacing:3px;text-transform:uppercase;cursor:none;transition:all .3s}
+    .nav-join:hover{border-color:#fff;color:#fff;background:rgba(255,255,255,.05)}
+    .ham{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:none;padding:4px}
+    .ham span{display:block;width:22px;height:1px;background:#fff;transition:all .3s}
 
-    /* ── CURSOR ── */
-    .cursor, .cursor-ring {
-      position: fixed; top: 0; left: 0;
-      pointer-events: none; z-index: 99999;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      will-change: transform;
-    }
-    .cursor {
-      width: 8px; height: 8px;
-      background: var(--white);
-      mix-blend-mode: difference;
-      transition: width .15s, height .15s, background .2s;
-    }
-    .cursor-ring {
-      width: 34px; height: 34px;
-      border: 1px solid rgba(255,255,255,0.45);
-      transition: width .2s ease, height .2s ease, border-color .2s ease;
-    }
-    .cursor.hover   { width: 14px; height: 14px; }
-    .cursor-ring.hover { width: 54px; height: 54px; border-color: rgba(201,168,76,.7); }
+    /* MOBILE MENU */
+    .mob-nav{position:fixed;inset:0;z-index:800;background:var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;opacity:0;pointer-events:none;transition:opacity .4s}
+    .mob-nav.open{opacity:1;pointer-events:all}
+    .mob-nav a{font-family:'Bebas Neue',sans-serif;font-size:50px;letter-spacing:5px;color:#fff;text-decoration:none;transition:color .25s}
+    .mob-nav a:hover{color:var(--gold)}
+    .mob-x{position:absolute;top:28px;right:56px;background:none;border:none;color:#fff;font-size:24px;cursor:none}
 
-    ::-webkit-scrollbar { width: 2px; }
-    ::-webkit-scrollbar-track { background: var(--black); }
-    ::-webkit-scrollbar-thumb { background: var(--purple); }
+    /* HERO */
+    .hero{height:100vh;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;position:relative;background:var(--g950)}
+    .hero-l{display:flex;flex-direction:column;justify-content:center;padding:120px 0 80px 80px;position:relative;z-index:2}
+    .hero-eye{display:flex;align-items:center;gap:12px;margin-bottom:32px;opacity:0;animation:fuIn .9s .8s ease forwards}
+    .eye-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 2s ease infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.6)}}
+    .hero-eye span{font-size:10px;font-weight:500;letter-spacing:5px;text-transform:uppercase;color:var(--gold)}
+    .hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(72px,8.5vw,136px);line-height:.88;letter-spacing:3px;margin-bottom:26px;opacity:0;animation:fuIn .9s .95s ease forwards}
+    .hero-h1 .g{background:linear-gradient(120deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .hero-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;font-weight:300;color:rgba(255,255,255,.5);line-height:1.6;max-width:360px;margin-bottom:48px;opacity:0;animation:fuIn .9s 1.1s ease forwards}
+    .hero-btns{display:flex;gap:12px;opacity:0;animation:fuIn .9s 1.25s ease forwards}
+    .btn-w{display:inline-block;padding:15px 38px;background:var(--white);color:var(--black);font-size:10.5px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;text-decoration:none;border:none;cursor:none;transition:all .3s}
+    .btn-w:hover{background:var(--gold);transform:translateY(-2px);box-shadow:0 12px 36px rgba(196,163,90,.3)}
+    .btn-o{display:inline-block;padding:15px 38px;background:transparent;color:#fff;font-size:10.5px;font-weight:500;letter-spacing:3.5px;text-transform:uppercase;text-decoration:none;border:1px solid rgba(255,255,255,.22);cursor:none;transition:all .3s}
+    .btn-o:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.05);transform:translateY(-2px)}
+    .hero-stats{display:flex;gap:36px;margin-top:56px;padding-top:28px;border-top:1px solid rgba(255,255,255,.07);opacity:0;animation:fuIn .9s 1.4s ease forwards}
+    .hs-v{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:2px;background:linear-gradient(135deg,#fff,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .hs-l{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-top:3px}
+    .hero-r{position:relative;overflow:hidden}
+    .hero-r::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(to right,var(--g950) 0%,transparent 35%)}
+    .hero-r img{width:100%;height:100%;object-fit:cover;object-position:center top;filter:contrast(1.06) saturate(1.1);animation:heroIn 1.4s 1s cubic-bezier(.16,1,.3,1) forwards;transform:scale(1.1) translateX(24px);opacity:0}
+    @keyframes heroIn{to{transform:scale(1) translateX(0);opacity:1}}
+    .hero-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:70%;height:70%;background:radial-gradient(circle,var(--purple-glow),transparent 70%);z-index:0;pointer-events:none}
+    .hero-scroll{position:absolute;bottom:36px;left:80px;display:flex;align-items:center;gap:14px;opacity:0;animation:fadeI .9s 1.8s ease forwards}
+    .hero-scroll span{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,.3)}
+    .h-scroll-line{width:44px;height:1px;background:linear-gradient(to right,rgba(255,255,255,.35),transparent)}
+    .hero-num{position:absolute;right:48px;bottom:36px;font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:4px;color:rgba(255,255,255,.15);writing-mode:vertical-rl;z-index:3;opacity:0;animation:fadeI 1s 1.8s ease forwards}
 
-    /* ── PRELOADER ── */
-    #preloader {
-      position: fixed; inset: 0; z-index: 100000;
-      background: var(--black);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      transition: opacity .8s ease, visibility .8s ease;
-    }
-    #preloader.done { opacity: 0; visibility: hidden; }
-    .pre-logo {
-      width: min(480px, 70vw);
-      filter: invert(1);
-      animation: preScale 1.2s cubic-bezier(.16,1,.3,1) forwards;
-      opacity: 0;
-    }
-    .pre-bar-wrap {
-      margin-top: 48px;
-      width: min(200px, 50vw);
-      height: 1px;
-      background: rgba(255,255,255,.1);
-      overflow: hidden;
-    }
-    .pre-bar {
-      height: 100%;
-      background: linear-gradient(90deg, var(--purple), var(--gold));
-      animation: preBar 1.6s ease forwards;
-      width: 0;
-    }
-    @keyframes preScale {
-      0%   { opacity: 0; transform: scale(.94); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    @keyframes preBar {
-      0%   { width: 0%; }
-      100% { width: 100%; }
-    }
+    @keyframes fuIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeI{from{opacity:0}to{opacity:1}}
 
-    /* ── NAV ── */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0;
-      z-index: 500;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 28px 56px;
-      transition: padding .4s ease, background .4s ease, border-color .4s ease;
-      border-bottom: 1px solid transparent;
-    }
-    nav.scrolled {
-      padding: 16px 56px;
-      background: rgba(0,0,0,.88);
-      backdrop-filter: blur(24px) saturate(1.4);
-      border-color: rgba(255,255,255,.06);
-    }
-    .nav-logo {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 26px; letter-spacing: 7px;
-      text-decoration: none;
-      background: linear-gradient(120deg, #fff 30%, var(--gold-light) 65%, #fff 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-    .nav-links { display: flex; gap: 40px; list-style: none; }
-    .nav-links a {
-      color: rgba(255,255,255,.55);
-      text-decoration: none; font-size: 10.5px;
-      font-weight: 500; letter-spacing: 3.5px;
-      text-transform: uppercase;
-      transition: color .25s;
-      position: relative;
-    }
-    .nav-links a::after {
-      content: '';
-      position: absolute; bottom: -3px; left: 0;
-      width: 0; height: 1px;
-      background: var(--gold);
-      transition: width .3s ease;
-    }
-    .nav-links a:hover { color: #fff; }
-    .nav-links a:hover::after { width: 100%; }
-    .nav-right { display: flex; align-items: center; gap: 20px; }
-    .nav-bag {
-      background: none; border: none; cursor: none;
-      color: rgba(255,255,255,.6);
-      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
-      font-family: 'Inter', sans-serif; font-weight: 500;
-      transition: color .25s;
-      padding: 10px 20px;
-      border: 1px solid rgba(255,255,255,.15);
-    }
-    .nav-bag:hover { color: #fff; border-color: rgba(255,255,255,.5); }
-    .hamburger {
-      display: none; flex-direction: column; gap: 5px;
-      background: none; border: none; cursor: none; padding: 4px;
-    }
-    .hamburger span {
-      display: block; width: 22px; height: 1px; background: #fff;
-      transition: all .3s ease;
-    }
+    /* MARQUEE */
+    .marquee{padding:15px 0;background:var(--purple);overflow:hidden;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.08)}
+    .mq-track{display:flex;white-space:nowrap;animation:mqAnim 28s linear infinite}
+    .mq-track:hover{animation-play-state:paused}
+    .mq-item{display:inline-flex;align-items:center;flex-shrink:0}
+    .mq-item span{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:5px;color:rgba(255,255,255,.85);padding:0 26px}
+    .mq-dot{color:var(--gold);font-size:6px;flex-shrink:0}
+    @keyframes mqAnim{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-    /* ── MOBILE OVERLAY ── */
-    .mobile-nav {
-      position: fixed; inset: 0; z-index: 800;
-      background: var(--black);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 28px;
-      opacity: 0; pointer-events: none;
-      transition: opacity .4s ease;
-    }
-    .mobile-nav.open { opacity: 1; pointer-events: all; }
-    .mobile-nav a {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 52px; letter-spacing: 5px;
-      color: #fff; text-decoration: none;
-      transition: color .25s;
-    }
-    .mobile-nav a:hover { color: var(--gold); }
-    .mobile-close {
-      position: absolute; top: 28px; right: 56px;
-      background: none; border: none; color: #fff;
-      font-size: 26px; cursor: none;
-    }
+    /* REVEAL UTILS */
+    .rv{opacity:0;transform:translateY(44px);transition:opacity .85s ease,transform .85s ease}
+    .rv.in{opacity:1;transform:translateY(0)}
+    .rl{opacity:0;transform:translateX(-44px);transition:opacity .85s,transform .85s}
+    .rr{opacity:0;transform:translateX(44px);transition:opacity .85s,transform .85s}
+    .rl.in,.rr.in{opacity:1;transform:translateX(0)}
+    [data-d="1"]{transition-delay:.1s}[data-d="2"]{transition-delay:.2s}[data-d="3"]{transition-delay:.3s}[data-d="4"]{transition-delay:.4s}[data-d="5"]{transition-delay:.5s}
 
-    /* ── HERO ── */
-    .hero {
-      height: 100vh;
-      display: grid; grid-template-columns: 1fr 1fr;
-      overflow: hidden; position: relative;
-      background: var(--gray-950);
-    }
-    .hero-left {
-      display: flex; flex-direction: column;
-      justify-content: center; padding: 120px 0 80px 80px;
-      position: relative; z-index: 2;
-    }
-    .hero-eyebrow {
-      display: flex; align-items: center; gap: 14px;
-      margin-bottom: 36px;
-      opacity: 0; animation: fadeUp .9s .8s ease forwards;
-    }
-    .eyebrow-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%; background: var(--gold);
-      animation: dotPulse 2s ease infinite;
-    }
-    @keyframes dotPulse {
-      0%,100% { opacity: 1; transform: scale(1); }
-      50%      { opacity: .4; transform: scale(.7); }
-    }
-    .hero-eyebrow span {
-      font-size: 10px; font-weight: 500;
-      letter-spacing: 5px; text-transform: uppercase;
-      color: var(--gold);
-    }
-    .hero-title {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: clamp(72px, 8vw, 130px);
-      line-height: .9; letter-spacing: 4px;
-      margin-bottom: 28px;
-      opacity: 0; animation: fadeUp .9s .95s ease forwards;
-    }
-    .hero-title .line-gold {
-      background: linear-gradient(120deg, var(--gold-light), var(--gold));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-    .hero-sub {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic; font-size: 20px; font-weight: 300;
-      color: rgba(255,255,255,.5); line-height: 1.55;
-      max-width: 380px; margin-bottom: 52px;
-      opacity: 0; animation: fadeUp .9s 1.1s ease forwards;
-    }
-    .hero-actions {
-      display: flex; gap: 14px;
-      opacity: 0; animation: fadeUp .9s 1.25s ease forwards;
-    }
-    .btn-fill {
-      display: inline-block; padding: 16px 42px;
-      background: var(--white); color: var(--black);
-      font-size: 10.5px; font-weight: 700; letter-spacing: 3.5px;
-      text-transform: uppercase; text-decoration: none;
-      border: none; cursor: none;
-      transition: background .3s, color .3s, transform .3s, box-shadow .3s;
-    }
-    .btn-fill:hover {
-      background: var(--gold); color: var(--black);
-      transform: translateY(-3px);
-      box-shadow: 0 14px 40px rgba(196,163,90,.35);
-    }
-    .btn-outline {
-      display: inline-block; padding: 16px 42px;
-      background: transparent; color: var(--white);
-      font-size: 10.5px; font-weight: 500; letter-spacing: 3.5px;
-      text-transform: uppercase; text-decoration: none;
-      border: 1px solid rgba(255,255,255,.22); cursor: none;
-      transition: border-color .3s, background .3s, transform .3s;
-    }
-    .btn-outline:hover {
-      border-color: rgba(255,255,255,.6);
-      background: rgba(255,255,255,.06);
-      transform: translateY(-3px);
-    }
-    .hero-stats {
-      display: flex; gap: 40px; margin-top: 64px;
-      padding-top: 32px;
-      border-top: 1px solid rgba(255,255,255,.07);
-      opacity: 0; animation: fadeUp .9s 1.4s ease forwards;
-    }
-    .h-stat-val {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 32px; letter-spacing: 2px;
-      background: linear-gradient(135deg, #fff, var(--gold-light));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
-    .h-stat-lbl {
-      font-size: 9px; letter-spacing: 3px;
-      text-transform: uppercase; color: rgba(255,255,255,.3);
-      margin-top: 4px;
-    }
-    .hero-right {
-      position: relative; overflow: hidden;
-    }
-    .hero-right::before {
-      content: '';
-      position: absolute; inset: 0; z-index: 1;
-      background: linear-gradient(to right, var(--gray-950) 0%, transparent 40%);
-    }
-    .hero-right img {
-      width: 100%; height: 100%;
-      object-fit: contain; object-position: center;
-      padding: 60px 40px;
-      filter: contrast(1.08) saturate(1.12);
-      animation: heroImgIn 1.4s 1s cubic-bezier(.16,1,.3,1) forwards;
-      transform: scale(1.08) translateX(20px); opacity: 0;
-    }
-    @keyframes heroImgIn {
-      to { transform: scale(1) translateX(0); opacity: 1; }
-    }
-    .hero-glow {
-      position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      width: 60%; height: 60%;
-      background: radial-gradient(circle, var(--purple-glow) 0%, transparent 70%);
-      z-index: 0; pointer-events: none;
-    }
-    .hero-scroll-hint {
-      position: absolute; bottom: 36px; left: 80px;
-      display: flex; align-items: center; gap: 16px;
-      opacity: 0; animation: fadeIn .9s 1.8s ease forwards;
-    }
-    .hero-scroll-hint span {
-      font-size: 9px; letter-spacing: 4px;
-      text-transform: uppercase; color: rgba(255,255,255,.3);
-    }
-    .scroll-line-h {
-      width: 48px; height: 1px;
-      background: linear-gradient(to right, rgba(255,255,255,.35), transparent);
-    }
-    /* vertical number */
-    .hero-number {
-      position: absolute; right: 52px; bottom: 40px;
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 11px; letter-spacing: 4px;
-      color: rgba(255,255,255,.18);
-      writing-mode: vertical-rl;
-      z-index: 3;
-      opacity: 0; animation: fadeIn 1s 1.8s ease forwards;
-    }
+    /* LABELS */
+    .slbl{display:block;font-size:9.5px;font-weight:600;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+    .stitle{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,5.5vw,80px);line-height:.92;letter-spacing:3px}
 
-    /* ── MARQUEE ── */
-    .marquee {
-      padding: 16px 0;
-      background: var(--purple-dark);
-      overflow: hidden;
-      border-top: 1px solid rgba(255,255,255,.08);
-      border-bottom: 1px solid rgba(255,255,255,.08);
-    }
-    .marquee-track {
-      display: flex; white-space: nowrap;
-      animation: marqueeAnim 26s linear infinite;
-    }
-    .marquee-track:hover { animation-play-state: paused; }
-    .marquee-item {
-      display: flex; align-items: center; gap: 0;
-      flex-shrink: 0;
-    }
-    .marquee-item span {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 13px; letter-spacing: 5px;
-      color: rgba(255,255,255,.85); padding: 0 28px;
-    }
-    .marquee-sep {
-      font-size: 6px; color: var(--gold);
-      padding: 0 8px; flex-shrink: 0;
-    }
-    @keyframes marqueeAnim {
-      from { transform: translateX(0); }
-      to   { transform: translateX(-50%); }
-    }
+    /* INTRO */
+    .intro{padding:100px 80px;background:var(--g900);display:grid;grid-template-columns:1fr 2fr;gap:80px;align-items:center}
+    .intro-l{border-right:1px solid rgba(255,255,255,.07);padding-right:80px}
+    .intro-l .big{font-family:'Bebas Neue',sans-serif;font-size:100px;line-height:1;letter-spacing:-4px;color:rgba(255,255,255,.04);margin-bottom:-14px}
+    .intro-r p{font-family:'Cormorant Garamond',serif;font-size:clamp(24px,2.8vw,38px);font-weight:300;line-height:1.45;color:rgba(255,255,255,.82);margin-bottom:28px}
+    .intro-r p em{color:var(--gold);font-style:normal}
+    .intro-r p.sub{font-size:clamp(14px,1.4vw,17px);color:rgba(255,255,255,.38);line-height:1.7;margin-bottom:0}
+    .intro-div{width:48px;height:2px;background:var(--gold);margin-top:32px}
 
-    /* ── SECTION UTILITIES ── */
-    .reveal {
-      opacity: 0; transform: translateY(48px);
-      transition: opacity .9s ease, transform .9s ease;
-    }
-    .reveal.in { opacity: 1; transform: translateY(0); }
-    .reveal-left  { opacity: 0; transform: translateX(-48px); transition: opacity .9s, transform .9s; }
-    .reveal-right { opacity: 0; transform: translateX(48px);  transition: opacity .9s, transform .9s; }
-    .reveal-left.in, .reveal-right.in { opacity: 1; transform: translateX(0); }
-    [data-delay="1"] { transition-delay: .1s; }
-    [data-delay="2"] { transition-delay: .2s; }
-    [data-delay="3"] { transition-delay: .3s; }
-    [data-delay="4"] { transition-delay: .4s; }
+    /* SHOP SECTION */
+    .shop{padding:80px 0 0;background:var(--black)}
+    .shop-head{padding:0 80px 56px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:24px}
+    .shop-head .va{color:rgba(255,255,255,.4);text-decoration:none;font-size:10px;letter-spacing:3.5px;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:3px;transition:all .3s;cursor:none}
+    .shop-head .va:hover{color:#fff;border-color:#fff}
 
-    .sec-label {
-      display: block; font-size: 9.5px; font-weight: 600;
-      letter-spacing: 5px; text-transform: uppercase; color: var(--gold);
-      margin-bottom: 14px;
-    }
-    .sec-title {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: clamp(44px, 5.5vw, 80px);
-      line-height: .92; letter-spacing: 3px;
-    }
+    /* FILTER TABS */
+    .filter-bar{padding:0 80px 40px;display:flex;gap:4px;flex-wrap:wrap}
+    .ftab{background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);padding:9px 24px;font-family:'Inter',sans-serif;font-size:10px;font-weight:500;letter-spacing:3px;text-transform:uppercase;cursor:none;transition:all .3s}
+    .ftab:hover{border-color:rgba(255,255,255,.35);color:rgba(255,255,255,.7)}
+    .ftab.active{background:var(--white);color:var(--black);border-color:var(--white)}
 
-    /* ── INTRO STATEMENT ── */
-    .intro-stmt {
-      padding: 110px 80px;
-      background: var(--gray-900);
-      display: grid; grid-template-columns: 1fr 2fr; gap: 80px;
-      align-items: center;
-    }
-    .intro-stmt-left { border-right: 1px solid rgba(255,255,255,.07); padding-right: 80px; }
-    .intro-stmt-left .big-num {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 120px; line-height: 1; letter-spacing: -4px;
-      color: rgba(255,255,255,.04);
-      margin-bottom: -20px;
-    }
-    .intro-stmt-right p {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(26px, 3vw, 40px);
-      font-weight: 300; line-height: 1.45;
-      color: rgba(255,255,255,.82);
-      margin-bottom: 32px;
-    }
-    .intro-stmt-right p em { color: var(--gold); font-style: normal; }
-    .intro-divider { width: 48px; height: 2px; background: var(--gold); }
+    /* PRODUCT GRID */
+    .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:0 2px}
+    .pgrid .wide{grid-column:span 2}
+    .pgrid .tall{grid-row:span 2}
+    .pc{position:relative;overflow:hidden;cursor:none;background:var(--g850);aspect-ratio:3/4}
+    .pc.wide{aspect-ratio:auto}
+    .pc.tall.wide{aspect-ratio:auto;min-height:700px}
+    .pc img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),filter .7s ease;filter:brightness(.92) contrast(1.06) saturate(1.08)}
+    .pc:hover img{transform:scale(1.07);filter:brightness(.7) contrast(1.1) saturate(1.15)}
+    .pc-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 55%);pointer-events:none}
+    .pc-glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
+    .pc:hover .pc-glow{opacity:1}
+    .pc-badge{position:absolute;top:18px;left:18px;z-index:3;padding:5px 12px;font-size:8.5px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase}
+    .b-ltd{background:var(--purple);color:#fff}.b-new{background:var(--gold);color:var(--black)}.b-hot{background:#C62828;color:#fff}
+    .pc-info{position:absolute;bottom:0;left:0;right:0;padding:24px 24px 28px;z-index:3;transform:translateY(4px);transition:transform .4s}
+    .pc:hover .pc-info{transform:translateY(0)}
+    .pc-col{font-size:8.5px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+    .pc-name{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;line-height:1;margin-bottom:5px}
+    .pc-price{font-size:13px;font-weight:300;color:rgba(255,255,255,.5)}
+    .pc-btn{position:absolute;top:18px;right:18px;z-index:3;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.2);color:#fff;padding:7px 16px;font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;cursor:none;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s,background .25s}
+    .pc:hover .pc-btn{opacity:1;transform:translateY(0)}
+    .pc-btn:hover{background:var(--white);color:var(--black)}
+    .pc-hidden{display:none}
 
-    /* ── PRODUCTS ── */
-    .products { padding: 0; background: var(--black); }
-    .products-header {
-      padding: 80px 80px 60px;
-      display: flex; align-items: flex-end; justify-content: space-between;
-    }
-    .view-all {
-      color: rgba(255,255,255,.4); text-decoration: none;
-      font-size: 10px; letter-spacing: 3.5px; text-transform: uppercase;
-      border-bottom: 1px solid rgba(255,255,255,.18);
-      padding-bottom: 3px;
-      transition: color .25s, border-color .25s;
-    }
-    .view-all:hover { color: #fff; border-color: #fff; }
+    /* FEATURE STRIP */
+    .fstrip{position:relative;overflow:hidden;height:min(88vh,720px);background:var(--g950)}
+    .fstrip img{width:100%;height:100%;object-fit:cover;object-position:center 15%;filter:brightness(.42) contrast(1.1) saturate(1.05);transform:scale(1.05);transition:transform 9s ease}
+    .fstrip:hover img{transform:scale(1)}
+    .fstrip-over{position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.9) 0%,rgba(0,0,0,.35) 55%,transparent 100%),linear-gradient(to top,rgba(0,0,0,.65) 0%,transparent 50%)}
+    .fstrip-c{position:absolute;bottom:0;left:0;padding:72px 80px;max-width:620px}
+    .fstrip-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,7.5vw,104px);line-height:.88;letter-spacing:3px;margin:14px 0 18px}
+    .fstrip-desc{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;font-weight:300;color:rgba(255,255,255,.65);line-height:1.6;margin-bottom:32px;max-width:400px}
+    .fstrip-row{display:flex;align-items:center;gap:24px}
+    .fstrip-price{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:2px;background:linear-gradient(135deg,#fff,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 
-    .product-layout {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr;
-      grid-template-rows: auto auto;
-      gap: 3px;
-    }
-    .p-card {
-      position: relative; overflow: hidden; cursor: none;
-      background: var(--gray-850);
-    }
-    .p-card-main { grid-row: span 2; }
-    .p-card-main .p-img-wrap { height: 100%; min-height: 680px; }
-    .p-img-wrap {
-      height: 400px; overflow: hidden; position: relative;
-    }
-    .p-img-wrap img {
-      width: 100%; height: 100%;
-      object-fit: contain; object-position: center;
-      padding: 40px 30px;
-      transition: transform .8s cubic-bezier(.25,.46,.45,.94), filter .8s ease;
-      filter: brightness(.93) contrast(1.06) saturate(1.08);
-    }
-    .p-card:hover .p-img-wrap img {
-      transform: scale(1.07);
-      filter: brightness(.78) contrast(1.1) saturate(1.15);
-    }
-    .p-img-bg {
-      position: absolute; inset: 0; z-index: 0;
-      transition: opacity .5s;
-    }
-    .p-card-main .p-img-bg {
-      background: radial-gradient(ellipse at 50% 50%, rgba(139,47,201,.18), transparent 65%);
-    }
-    .p-card:nth-child(2) .p-img-bg {
-      background: radial-gradient(ellipse at 50% 60%, rgba(201,168,76,.1), transparent 65%);
-    }
-    .p-card:nth-child(3) .p-img-bg {
-      background: radial-gradient(ellipse at 50% 50%, rgba(155,47,212,.15), transparent 65%);
-    }
-    .p-overlay {
-      position: absolute; inset: 0; z-index: 1;
-      background: linear-gradient(to top, rgba(0,0,0,.88) 0%, transparent 55%);
-      pointer-events: none;
-    }
-    .p-badge {
-      position: absolute; top: 20px; left: 20px; z-index: 3;
-      padding: 5px 13px;
-      font-size: 9px; font-weight: 700; letter-spacing: 3px;
-      text-transform: uppercase;
-    }
-    .badge-ltd  { background: var(--purple); color: #fff; }
-    .badge-new  { background: var(--gold); color: var(--black); }
-    .badge-sold { background: transparent; border: 1px solid rgba(255,255,255,.35); color: rgba(255,255,255,.6); }
-    .p-info {
-      position: absolute; bottom: 0; left: 0; right: 0;
-      padding: 28px 28px 32px; z-index: 3;
-      transform: translateY(4px);
-      transition: transform .4s ease;
-    }
-    .p-card:hover .p-info { transform: translateY(0); }
-    .p-collection {
-      font-size: 9px; letter-spacing: 4px; text-transform: uppercase;
-      color: var(--gold); margin-bottom: 7px;
-    }
-    .p-name {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 28px; letter-spacing: 2px; line-height: 1;
-      margin-bottom: 6px;
-    }
-    .p-price { font-size: 13px; font-weight: 300; color: rgba(255,255,255,.55); }
-    .p-shop-btn {
-      position: absolute; top: 20px; right: 20px; z-index: 3;
-      background: rgba(0,0,0,.7);
-      border: 1px solid rgba(255,255,255,.2);
-      color: #fff; padding: 8px 18px;
-      font-size: 9px; font-weight: 600; letter-spacing: 2.5px;
-      text-transform: uppercase; cursor: none;
-      opacity: 0; transform: translateY(-6px);
-      transition: opacity .35s, transform .35s, background .25s;
-    }
-    .p-card:hover .p-shop-btn { opacity: 1; transform: translateY(0); }
-    .p-shop-btn:hover { background: var(--white); color: var(--black); }
+    /* WOMEN'S SECTION */
+    .womens{padding:100px 80px;background:var(--g900)}
+    .womens-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:56px}
+    .wc{position:relative;overflow:hidden;cursor:none;background:var(--g850);aspect-ratio:3/4}
+    .wc img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),filter .7s;filter:brightness(.9) contrast(1.06) saturate(1.08)}
+    .wc:hover img{transform:scale(1.07);filter:brightness(.68) contrast(1.12) saturate(1.18)}
+    .wc-over{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88) 0%,transparent 55%);pointer-events:none}
+    .wc-info{position:absolute;bottom:0;left:0;right:0;padding:24px 24px 28px;z-index:3;transform:translateY(4px);transition:transform .4s}
+    .wc:hover .wc-info{transform:translateY(0)}
+    .wc-col{font-size:8.5px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+    .wc-name{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;line-height:1;margin-bottom:5px}
+    .wc-price{font-size:13px;font-weight:300;color:rgba(255,255,255,.5)}
+    .wc-btn{position:absolute;top:18px;right:18px;z-index:3;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.2);color:#fff;padding:7px 16px;font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;cursor:none;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s,background .25s}
+    .wc:hover .wc-btn{opacity:1;transform:translateY(0)}
+    .wc-btn:hover{background:var(--white);color:var(--black)}
 
-    /* ── FEATURE ── */
-    .feature-strip {
-      position: relative; overflow: hidden;
-      height: min(85vh, 700px);
-      background: var(--gray-950);
-    }
-    .feature-strip-img {
-      width: 100%; height: 100%;
-      object-fit: cover; object-position: center 20%;
-      filter: brightness(.45) contrast(1.1) saturate(1.1);
-      transform: scale(1.05);
-      transition: transform 8s ease;
-    }
-    .feature-strip:hover .feature-strip-img { transform: scale(1); }
-    .feature-strip-overlay {
-      position: absolute; inset: 0;
-      background:
-        linear-gradient(to right, rgba(0,0,0,.85) 0%, rgba(0,0,0,.3) 60%, transparent 100%),
-        linear-gradient(to top, rgba(0,0,0,.7) 0%, transparent 50%);
-    }
-    .feature-strip-content {
-      position: absolute; bottom: 0; left: 0;
-      padding: 72px 80px; max-width: 640px;
-    }
-    .feature-strip-content .sec-label { color: var(--gold); }
-    .feature-strip-title {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: clamp(52px, 7vw, 96px);
-      line-height: .9; letter-spacing: 3px; margin-bottom: 20px;
-    }
-    .feature-strip-desc {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic; font-size: 19px; font-weight: 300;
-      color: rgba(255,255,255,.65); line-height: 1.6;
-      margin-bottom: 36px; max-width: 400px;
-    }
-    .feature-price-row {
-      display: flex; align-items: center; gap: 28px;
-    }
-    .feature-price {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 42px; letter-spacing: 2px;
-      background: linear-gradient(135deg, #fff, var(--gold-light));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-    }
+    /* SETS SECTION */
+    .sets{padding:0;background:var(--black)}
+    .sets-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+    .sc2{position:relative;overflow:hidden;cursor:none;background:var(--g850);min-height:580px}
+    .sc2 img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .8s cubic-bezier(.25,.46,.45,.94),filter .7s;filter:brightness(.88) contrast(1.08) saturate(1.06)}
+    .sc2:hover img{transform:scale(1.06);filter:brightness(.65) contrast(1.1) saturate(1.12)}
+    .sc2-over{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 55%);pointer-events:none}
+    .sc2-info{position:absolute;bottom:0;left:0;right:0;padding:36px 40px 40px;z-index:3}
+    .sc2-tag{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+    .sc2-name{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:2px;line-height:1;margin-bottom:6px}
+    .sc2-price{font-size:14px;font-weight:300;color:rgba(255,255,255,.5);margin-bottom:20px}
+    .sc2-btn{display:inline-block;padding:11px 28px;background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:9.5px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;text-decoration:none;cursor:none;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s,background .25s,border-color .25s}
+    .sc2:hover .sc2-btn{opacity:1;transform:translateY(0)}
+    .sc2-btn:hover{background:#fff;color:var(--black);border-color:#fff}
+    .sets-head{padding:80px 80px 56px;display:flex;align-items:flex-end;justify-content:space-between}
 
-    /* ── COLLECTION GRID (2-UP) ── */
-    .duo-grid {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 3px; background: var(--black);
-    }
-    .duo-card {
-      position: relative; overflow: hidden; cursor: none;
-      min-height: 520px;
-      background: var(--gray-850);
-    }
-    .duo-card img {
-      width: 100%; height: 100%;
-      object-fit: contain; object-position: center;
-      padding: 50px 40px;
-      transition: transform .8s cubic-bezier(.25,.46,.45,.94), filter .7s ease;
-      filter: brightness(.88) contrast(1.08) saturate(1.1);
-    }
-    .duo-card:hover img {
-      transform: scale(1.06);
-      filter: brightness(.65) contrast(1.12) saturate(1.2);
-    }
-    .duo-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,.9) 0%, transparent 50%);
-      pointer-events: none;
-    }
-    .duo-card:nth-child(1) .duo-bg {
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse at 50% 40%, rgba(139,47,201,.22), transparent 60%);
-    }
-    .duo-card:nth-child(2) .duo-bg {
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse at 50% 40%, rgba(196,163,90,.15), transparent 60%);
-    }
-    .duo-content {
-      position: absolute; bottom: 0; left: 0; right: 0;
-      padding: 36px 40px 40px; z-index: 3;
-    }
-    .duo-tag { font-size: 9px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
-    .duo-name { font-family: 'Bebas Neue', sans-serif; font-size: 34px; letter-spacing: 2px; margin-bottom: 8px; }
-    .duo-price { font-size: 14px; font-weight: 300; color: rgba(255,255,255,.5); margin-bottom: 20px; }
-    .duo-btn {
-      display: inline-block; padding: 11px 28px;
-      background: transparent; border: 1px solid rgba(255,255,255,.3);
-      color: #fff; font-size: 9.5px; font-weight: 600;
-      letter-spacing: 2.5px; text-transform: uppercase;
-      text-decoration: none; cursor: none;
-      opacity: 0; transform: translateY(8px);
-      transition: opacity .35s, transform .35s, background .25s, border-color .25s;
-    }
-    .duo-card:hover .duo-btn { opacity: 1; transform: translateY(0); }
-    .duo-btn:hover { background: #fff; color: var(--black); border-color: #fff; }
+    /* MANIFESTO */
+    .mani{padding:150px 80px;background:var(--g950);text-align:center;position:relative;overflow:hidden}
+    .mani-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Bebas Neue',sans-serif;font-size:clamp(80px,16vw,240px);letter-spacing:14px;color:rgba(255,255,255,.022);white-space:nowrap;pointer-events:none;user-select:none}
+    .mani-glow{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 50%,rgba(107,47,191,.14),transparent 70%);pointer-events:none}
+    .mani-inner{position:relative;z-index:1;max-width:960px;margin:0 auto}
+    .mani-dash{width:40px;height:2px;background:var(--gold);margin:0 auto 36px}
+    .mani-q{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(26px,3.6vw,50px);font-weight:300;line-height:1.4;color:rgba(255,255,255,.88);margin-bottom:40px}
+    .mani-q strong{color:var(--gold);font-weight:400;font-style:normal}
+    .mani-attr{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:rgba(255,255,255,.25)}
 
-    /* ── MANIFESTO ── */
-    .manifesto {
-      padding: 160px 80px;
-      background: var(--gray-950);
-      text-align: center;
-      position: relative; overflow: hidden;
-    }
-    .manifesto-bg-text {
-      position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: clamp(100px, 18vw, 260px);
-      letter-spacing: 16px;
-      color: rgba(255,255,255,.025);
-      white-space: nowrap; pointer-events: none; user-select: none;
-    }
-    .manifesto-glow {
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse 70% 55% at 50% 50%, rgba(139,47,201,.13), transparent 70%);
-      pointer-events: none;
-    }
-    .manifesto-inner { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; }
-    .manifesto-dash { width: 40px; height: 2px; background: var(--gold); margin: 0 auto 40px; }
-    .manifesto-quote {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic; font-size: clamp(28px, 3.8vw, 52px);
-      font-weight: 300; line-height: 1.4;
-      color: rgba(255,255,255,.88); margin-bottom: 44px;
-    }
-    .manifesto-quote strong { color: var(--gold); font-weight: 400; font-style: normal; }
-    .manifesto-attr {
-      font-size: 10px; letter-spacing: 5px; text-transform: uppercase;
-      color: rgba(255,255,255,.28);
-    }
+    /* ABOUT */
+    .about{display:grid;grid-template-columns:1fr 1fr;background:var(--g900)}
+    .about-vis{position:relative;overflow:hidden;min-height:620px;background:var(--g850)}
+    .about-vis img{width:100%;height:100%;object-fit:contain;object-position:center;padding:60px 50px;filter:brightness(.9) contrast(1.04);transition:transform .8s ease}
+    .about:hover .about-vis img{transform:scale(1.04)}
+    .about-vis-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(107,47,191,.28),transparent 65%);mix-blend-mode:screen;pointer-events:none}
+    .about-c{padding:96px 80px;display:flex;flex-direction:column;justify-content:center}
+    .about-body{font-size:15px;font-weight:300;line-height:1.9;color:rgba(255,255,255,.52);max-width:490px;margin:22px 0 16px}
+    .about-pill{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.1);padding:11px 20px;margin-top:10px;font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4)}
+    .about-pill::before{content:'';display:block;width:5px;height:5px;border-radius:50%;background:var(--gold)}
 
-    /* ── ABOUT ── */
-    .about {
-      display: grid; grid-template-columns: 1fr 1fr;
-      background: var(--gray-900);
-    }
-    .about-visual {
-      position: relative; overflow: hidden; min-height: 620px;
-      background: var(--gray-850);
-    }
-    .about-visual img {
-      width: 100%; height: 100%;
-      object-fit: contain; object-position: center;
-      padding: 64px 52px;
-      filter: brightness(.9) contrast(1.05);
-      transition: transform .8s ease;
-    }
-    .about:hover .about-visual img { transform: scale(1.04); }
-    .about-visual-overlay {
-      position: absolute; inset: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(139,47,201,.25), transparent 65%);
-      mix-blend-mode: screen; pointer-events: none;
-    }
-    .about-content {
-      padding: 100px 80px;
-      display: flex; flex-direction: column; justify-content: center;
-    }
-    .about-body {
-      font-size: 15px; font-weight: 300;
-      line-height: 1.9; color: rgba(255,255,255,.55);
-      max-width: 500px; margin: 24px 0 40px;
-    }
-    .about-body + .about-body { margin-top: 0; }
-    .about-pill {
-      display: inline-flex; align-items: center; gap: 10px;
-      border: 1px solid rgba(255,255,255,.1);
-      padding: 12px 22px; margin-top: 12px;
-      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
-      color: rgba(255,255,255,.45);
-    }
-    .about-pill::before {
-      content: ''; display: block;
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--gold);
-    }
+    /* EST STRIP */
+    .est-strip{padding:28px 80px;background:var(--g800);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05)}
+    .est-item{text-align:center}
+    .est-v{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:2px;background:linear-gradient(135deg,#fff,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+    .est-l{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-top:4px}
 
-    /* ── NEWSLETTER ── */
-    .newsletter {
-      padding: 160px 80px;
-      background: var(--black);
-      text-align: center;
-      position: relative; overflow: hidden;
-    }
-    .nl-glow {
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(139,47,201,.2), transparent 65%);
-      pointer-events: none;
-    }
-    .nl-inner { position: relative; z-index: 1; }
-    .nl-badge {
-      display: inline-block; margin-bottom: 32px;
-      background: var(--purple); color: #fff;
-      padding: 6px 20px; font-size: 9px; font-weight: 700;
-      letter-spacing: 3.5px; text-transform: uppercase;
-    }
-    .nl-title {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: clamp(52px, 8vw, 108px);
-      line-height: .9; letter-spacing: 5px;
-      margin-bottom: 22px;
-    }
-    .nl-sub {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic; font-size: 22px; font-weight: 300;
-      color: rgba(255,255,255,.45); margin-bottom: 56px;
-    }
-    .nl-form {
-      display: flex; max-width: 520px; margin: 0 auto;
-    }
-    .nl-input {
-      flex: 1; padding: 18px 24px;
-      background: rgba(255,255,255,.04);
-      border: 1px solid rgba(255,255,255,.12);
-      border-right: none;
-      color: #fff; font-family: 'Inter', sans-serif; font-size: 13px;
-      outline: none;
-      transition: background .3s, border-color .3s;
-    }
-    .nl-input::placeholder { color: rgba(255,255,255,.27); }
-    .nl-input:focus { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.35); }
-    .nl-btn {
-      padding: 18px 32px;
-      background: var(--white); color: var(--black);
-      border: none; cursor: none;
-      font-family: 'Inter', sans-serif;
-      font-size: 10.5px; font-weight: 700; letter-spacing: 3px;
-      text-transform: uppercase;
-      transition: background .3s, color .3s;
-      white-space: nowrap;
-    }
-    .nl-btn:hover { background: var(--gold); }
-    .nl-note { margin-top: 20px; font-size: 11px; color: rgba(255,255,255,.2); }
+    /* NEWSLETTER */
+    .nl{padding:150px 80px;background:var(--black);text-align:center;position:relative;overflow:hidden}
+    .nl-glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(107,47,191,.2),transparent 65%);pointer-events:none}
+    .nl-in{position:relative;z-index:1}
+    .nl-badge{display:inline-block;margin-bottom:28px;background:var(--purple);color:#fff;padding:6px 18px;font-size:9px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase}
+    .nl-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,8vw,106px);line-height:.9;letter-spacing:5px;margin-bottom:18px}
+    .nl-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:21px;font-weight:300;color:rgba(255,255,255,.42);margin-bottom:52px}
+    .nl-form{display:flex;max-width:500px;margin:0 auto}
+    .nl-inp{flex:1;padding:17px 22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-right:none;color:#fff;font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:background .3s,border-color .3s}
+    .nl-inp::placeholder{color:rgba(255,255,255,.27)}
+    .nl-inp:focus{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.35)}
+    .nl-btn{padding:17px 30px;background:var(--white);color:var(--black);border:none;cursor:none;font-family:'Inter',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:3px;text-transform:uppercase;transition:background .3s,color .3s;white-space:nowrap}
+    .nl-btn:hover{background:var(--gold)}
+    .nl-note{margin-top:18px;font-size:11px;color:rgba(255,255,255,.2)}
 
-    /* ── FOOTER ── */
-    footer {
-      background: var(--gray-950);
-      border-top: 1px solid rgba(255,255,255,.05);
-    }
-    .footer-main {
-      padding: 88px 80px 72px;
-      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 64px;
-    }
-    .footer-logo {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 38px; letter-spacing: 9px;
-      background: linear-gradient(120deg, #fff, var(--gold-light));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-      display: block; margin-bottom: 18px;
-    }
-    .footer-tagline {
-      font-size: 13px; font-weight: 300; line-height: 1.75;
-      color: rgba(255,255,255,.35); max-width: 260px; margin-bottom: 30px;
-    }
-    .footer-socials { display: flex; gap: 10px; }
-    .soc {
-      width: 36px; height: 36px;
-      border: 1px solid rgba(255,255,255,.12);
-      display: flex; align-items: center; justify-content: center;
-      color: rgba(255,255,255,.45); text-decoration: none;
-      font-size: 13px;
-      transition: all .3s;
-    }
-    .soc:hover { border-color: var(--gold); color: var(--gold); background: rgba(196,163,90,.07); }
-    .footer-col h5 {
-      font-size: 9.5px; font-weight: 600;
-      letter-spacing: 4px; text-transform: uppercase;
-      color: var(--gold); margin-bottom: 22px;
-    }
-    .footer-col ul { list-style: none; }
-    .footer-col li { margin-bottom: 12px; }
-    .footer-col a {
-      color: rgba(255,255,255,.35); text-decoration: none;
-      font-size: 13px; font-weight: 300;
-      transition: color .25s;
-    }
-    .footer-col a:hover { color: #fff; }
-    .footer-bottom {
-      padding: 22px 80px;
-      border-top: 1px solid rgba(255,255,255,.04);
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .footer-bottom p { font-size: 11px; color: rgba(255,255,255,.18); letter-spacing: 1px; }
-    .footer-bottom-links { display: flex; gap: 22px; }
-    .footer-bottom-links a {
-      font-size: 11px; color: rgba(255,255,255,.18);
-      text-decoration: none; transition: color .25s;
-    }
-    .footer-bottom-links a:hover { color: rgba(255,255,255,.55); }
+    /* FOOTER */
+    footer{background:var(--g950);border-top:1px solid rgba(255,255,255,.05)}
+    .ft-main{padding:84px 80px 68px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px}
+    .ft-logo{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:9px;background:linear-gradient(120deg,#fff,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;margin-bottom:16px}
+    .ft-tag{font-size:13px;font-weight:300;line-height:1.75;color:rgba(255,255,255,.33);max-width:250px;margin-bottom:28px}
+    .ft-soc{display:flex;gap:9px}
+    .soc{width:34px;height:34px;border:1px solid rgba(255,255,255,.11);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.42);text-decoration:none;transition:all .3s}
+    .soc:hover{border-color:var(--gold);color:var(--gold);background:rgba(196,163,90,.07)}
+    .ft-col h5{font-size:9.5px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+    .ft-col ul{list-style:none}
+    .ft-col li{margin-bottom:11px}
+    .ft-col a{color:rgba(255,255,255,.33);text-decoration:none;font-size:13px;font-weight:300;transition:color .25s}
+    .ft-col a:hover{color:#fff}
+    .ft-bot{padding:20px 80px;border-top:1px solid rgba(255,255,255,.04);display:flex;align-items:center;justify-content:space-between}
+    .ft-bot p{font-size:11px;color:rgba(255,255,255,.17);letter-spacing:1px}
+    .ft-bot-links{display:flex;gap:20px}
+    .ft-bot-links a{font-size:11px;color:rgba(255,255,255,.17);text-decoration:none;transition:color .25s}
+    .ft-bot-links a:hover{color:rgba(255,255,255,.55)}
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(32px); }
-      to   { opacity: 1; transform: translateY(0); }
+    /* RESPONSIVE */
+    @media(max-width:1200px){
+      .pgrid{grid-template-columns:repeat(3,1fr)}
+      .pgrid .wide{grid-column:span 1}.pgrid .tall.wide{min-height:auto;aspect-ratio:3/4}
     }
-    @keyframes fadeIn {
-      from { opacity: 0; } to { opacity: 1; }
+    @media(max-width:1024px){
+      .intro{grid-template-columns:1fr}.intro-l{border-right:none;padding-right:0;border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:36px}
+      .about{grid-template-columns:1fr}.about-vis{min-height:360px}
+      .ft-main{grid-template-columns:1fr 1fr;gap:44px}
+      .womens-grid{grid-template-columns:1fr 1fr}
     }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 1024px) {
-      .intro-stmt { grid-template-columns: 1fr; }
-      .intro-stmt-left { border-right: none; padding-right: 0; border-bottom: 1px solid rgba(255,255,255,.07); padding-bottom: 40px; }
-      .product-layout { grid-template-columns: 1fr 1fr; }
-      .p-card-main { grid-row: span 1; }
-      .p-card-main .p-img-wrap { height: 400px; min-height: auto; }
-      .footer-main { grid-template-columns: 1fr 1fr; gap: 48px; }
+    @media(max-width:768px){
+      nav,nav.sc{padding:18px 28px}
+      .nav-links,.nav-join{display:none}.ham{display:flex}
+      .hero{grid-template-columns:1fr;height:auto;min-height:100svh}
+      .hero-l{padding:120px 28px 56px}
+      .hero-r{height:55vw;min-height:300px}
+      .hero-r::before{background:linear-gradient(to top,var(--g950) 0%,transparent 60%)}
+      .hero-scroll{left:28px}.hero-num{display:none}
+      .hero-btns{flex-direction:column}
+      .btn-w,.btn-o{text-align:center}
+      .intro{padding:72px 28px}.shop-head,.filter-bar{padding:0 28px 36px}
+      .pgrid{grid-template-columns:1fr 1fr}.pgrid .wide{grid-column:span 2}
+      .fstrip-c{padding:44px 28px}.fstrip-title{font-size:52px}
+      .womens{padding:72px 28px}.womens-grid{grid-template-columns:1fr}
+      .sets-head{padding:72px 28px 44px}
+      .sets-grid{grid-template-columns:1fr}
+      .mani{padding:96px 28px}
+      .about-c{padding:56px 28px}
+      .est-strip{padding:24px 28px;gap:12px}
+      .nl{padding:96px 28px}
+      .nl-form{flex-direction:column}.nl-inp{border-right:1px solid rgba(255,255,255,.12);border-bottom:none}
+      .ft-main{grid-template-columns:1fr;padding:56px 28px 44px;gap:36px}
+      .ft-bot{flex-direction:column;gap:12px;padding:20px 28px;text-align:center}
+      .mob-x{right:28px}
     }
-    @media (max-width: 768px) {
-      nav, nav.scrolled { padding: 20px 28px; }
-      .nav-links, .nav-bag { display: none; }
-      .hamburger { display: flex; }
-      .hero { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
-      .hero-left { padding: 130px 32px 60px; }
-      .hero-right { height: 60vw; min-height: 320px; }
-      .hero-right::before { background: linear-gradient(to top, var(--gray-950) 0%, transparent 60%); }
-      .hero-scroll-hint { left: 32px; }
-      .hero-number { display: none; }
-      .intro-stmt { padding: 80px 32px; }
-      .products-header { padding: 60px 32px 40px; }
-      .product-layout { grid-template-columns: 1fr; gap: 3px; }
-      .p-card-main .p-img-wrap { min-height: 460px; height: 460px; }
-      .p-img-wrap { height: 360px; }
-      .feature-strip-content { padding: 48px 32px; }
-      .duo-grid { grid-template-columns: 1fr; }
-      .manifesto { padding: 100px 32px; }
-      .about { grid-template-columns: 1fr; }
-      .about-visual { min-height: 380px; }
-      .about-content { padding: 64px 32px; }
-      .newsletter { padding: 100px 32px; }
-      .nl-form { flex-direction: column; }
-      .nl-input { border-right: 1px solid rgba(255,255,255,.12); border-bottom: none; }
-      .footer-main { grid-template-columns: 1fr; padding: 60px 32px 48px; gap: 40px; }
-      .footer-bottom { flex-direction: column; gap: 14px; padding: 22px 32px; text-align: center; }
-      .hero-actions { flex-direction: column; }
-      .btn-fill, .btn-outline { text-align: center; }
+    @media(max-width:480px){
+      .pgrid{grid-template-columns:1fr}.pgrid .wide{grid-column:span 1}
+      .est-strip{flex-wrap:wrap;justify-content:center}
     }
   </style>
 </head>
 <body>
-
 <div class="grain"></div>
-<div class="cursor"    id="cur"></div>
-<div class="cursor-ring" id="curRing"></div>
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curRing"></div>
 
 <!-- PRELOADER -->
-<div id="preloader">
-  <img src="photo_2026-04-24_18-43-15.jpg" alt="AURÉIZ" class="pre-logo" />
-  <div class="pre-bar-wrap"><div class="pre-bar"></div></div>
+<div id="pre">
+  <img src="photo_2026-04-24_18-43-15.jpg" alt="AURÉIZ" class="pre-logo"/>
+  <div class="pre-track"><div class="pre-fill"></div></div>
 </div>
 
 <!-- MOBILE NAV -->
-<div class="mobile-nav" id="mobileNav">
-  <button class="mobile-close" id="mobileClose">&#10005;</button>
-  <a href="#products" onclick="closeMob()">Collections</a>
-  <a href="#about"    onclick="closeMob()">Our Story</a>
-  <a href="#nl"       onclick="closeMob()">Drop Access</a>
-  <a href="#contact"  onclick="closeMob()">Contact</a>
+<div class="mob-nav" id="mobNav">
+  <button class="mob-x" id="mobX">&#10005;</button>
+  <a href="#shop" onclick="closeMob()">Shop</a>
+  <a href="#womens" onclick="closeMob()">Women</a>
+  <a href="#sets" onclick="closeMob()">Sets</a>
+  <a href="#about" onclick="closeMob()">Story</a>
+  <a href="#nl" onclick="closeMob()">Drop Access</a>
 </div>
 
 <!-- NAV -->
 <nav id="nav">
   <a href="#" class="nav-logo">AURÉIZ</a>
   <ul class="nav-links">
-    <li><a href="#products">Collections</a></li>
+    <li><a href="#shop">Shop</a></li>
+    <li><a href="#womens">Women</a></li>
+    <li><a href="#sets">Sets</a></li>
     <li><a href="#about">Our Story</a></li>
     <li><a href="#nl">Drop Access</a></li>
-    <li><a href="#contact">Contact</a></li>
   </ul>
-  <div class="nav-right">
-    <button class="nav-bag" onclick="scrollTo('#nl')">Join the List</button>
-    <button class="hamburger" id="ham"><span></span><span></span><span></span></button>
+  <div class="nav-r">
+    <button class="nav-join" onclick="document.getElementById('nl').scrollIntoView({behavior:'smooth'})">Join the List</button>
+    <button class="ham" id="ham"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
-<!-- HERO -->
+<!-- HERO — Purple Define Your Era Jersey -->
 <section class="hero">
-  <div class="hero-left">
-    <div class="hero-eyebrow">
-      <div class="eyebrow-dot"></div>
-      <span>Inaugural Collection — 2026</span>
-    </div>
-    <h1 class="hero-title">
-      Define<br/>
-      <span class="line-gold">Your</span><br/>
-      Era.
-    </h1>
-    <p class="hero-sub">
-      Premium streetwear born from culture,<br/>crafted for those who move with intention.
-    </p>
-    <div class="hero-actions">
-      <a href="#products" class="btn-fill">Shop Collection</a>
-      <a href="#about"    class="btn-outline">Our Story</a>
+  <div class="hero-l">
+    <div class="hero-eye"><div class="eye-dot"></div><span>Inaugural Collection — 2026</span></div>
+    <h1 class="hero-h1">Define<br/><span class="g">Your</span><br/>Era.</h1>
+    <p class="hero-sub">Premium streetwear born from culture, crafted for those who move with intention.</p>
+    <div class="hero-btns">
+      <a href="#shop" class="btn-w">Shop Collection</a>
+      <a href="#about" class="btn-o">Our Story</a>
     </div>
     <div class="hero-stats">
-      <div>
-        <div class="h-stat-val">3</div>
-        <div class="h-stat-lbl">Signature Pieces</div>
-      </div>
-      <div>
-        <div class="h-stat-val">Ltd.</div>
-        <div class="h-stat-lbl">Each Edition</div>
-      </div>
-      <div>
-        <div class="h-stat-val">100%</div>
-        <div class="h-stat-lbl">Original Design</div>
-      </div>
+      <div><div class="hs-v">12+</div><div class="hs-l">Pieces</div></div>
+      <div><div class="hs-v">Ltd.</div><div class="hs-l">Edition</div></div>
+      <div><div class="hs-v">M&W</div><div class="hs-l">Men & Women</div></div>
     </div>
   </div>
-  <div class="hero-right">
+  <div class="hero-r">
     <div class="hero-glow"></div>
-    <img src="photo_2026-04-24_18-42-59.jpg" alt="Heritage Jersey No. 01" />
+    <img src="IMG-20260507-WA0016(2).jpg" alt="Define Your Era Jersey"/>
   </div>
-  <div class="hero-scroll-hint">
-    <div class="scroll-line-h"></div>
-    <span>Scroll to explore</span>
-  </div>
-  <div class="hero-number">AURÉIZ — 2026</div>
+  <div class="hero-scroll"><div class="h-scroll-line"></div><span>Scroll to explore</span></div>
+  <div class="hero-num">AURÉIZ — 2026</div>
 </section>
 
 <!-- MARQUEE -->
 <div class="marquee">
-  <div class="marquee-track">
-    <!-- duplicated for seamless loop -->
-    <div class="marquee-item"><span>NEW DROP</span><span class="marquee-sep">◆</span></div>
-    <div class="marquee-item"><span>AURÉIZ COLLECTION 01</span><span class="marquee-sep">◆</span></div>
-    <div class="marquee-item"><span>LIMITED EDITION</span><span class="marquee-sep">◆</span></div>
-    <div class="marquee-item"><span>DEFINE YOUR ERA</span><span class="marquee-sep">◆</span></div>
-    <div class="marquee-item"><span>PREMIUM STREETWEAR</span><span class="marquee-sep">◆</span></div>
-    <div class="marquee-item"><span>CRAFTED FOR THE BOLD</span><span class="marquee-sep">◆</span></div>
-    <div class="marquee-item"><span>NEW DROP</span><span class="marquee-sep">◆</span></div>
-    <div class="marquee-item"><span>AURÉIZ COLLECTION 01</span><span class="marquee-sep">◆</span></div>
-    <div class="marquee-item"><span>LIMITED EDITION</span><span class="marquee-sep">◆</span></div>
-    <div class="marquee-item"><span>DEFINE YOUR ERA</span><span class="marquee-sep">◆</span></div>
-    <div class="marquee-item"><span>PREMIUM STREETWEAR</span><span class="marquee-sep">◆</span></div>
-    <div class="marquee-item"><span>CRAFTED FOR THE BOLD</span><span class="marquee-sep">◆</span></div>
+  <div class="mq-track">
+    <div class="mq-item"><span>NEW DROP</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>DEFINE YOUR ERA</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>AURÉIZ 2026</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>LIMITED EDITION</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>PREMIUM STREETWEAR</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>CRAFTED FOR THE BOLD</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>MEN & WOMEN</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>NEW DROP</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>DEFINE YOUR ERA</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>AURÉIZ 2026</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>LIMITED EDITION</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>PREMIUM STREETWEAR</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>CRAFTED FOR THE BOLD</span><span class="mq-dot">◆</span></div>
+    <div class="mq-item"><span>MEN & WOMEN</span><span class="mq-dot">◆</span></div>
   </div>
 </div>
 
 <!-- INTRO STATEMENT -->
-<section class="intro-stmt">
-  <div class="intro-stmt-left reveal">
-    <div class="big-num">01</div>
-    <span class="sec-label">The Vision</span>
-    <div class="intro-divider"></div>
+<section class="intro">
+  <div class="intro-l rv">
+    <div class="big">01</div>
+    <span class="slbl">The Vision</span>
+    <div class="intro-div"></div>
   </div>
-  <div class="intro-stmt-right reveal" data-delay="2">
-    <p>We don't make clothes. We make <em>statements</em>. Every thread is intentional — drawing from global art, culture, and the raw language of the streets.</p>
-    <p style="font-size: clamp(15px,1.5vw,18px); color:rgba(255,255,255,.4); line-height:1.7; font-weight:300;">AURÉIZ is for those who wear their identity without apology. Born bold. Stay original.</p>
-  </div>
-</section>
-
-<!-- PRODUCTS -->
-<section class="products" id="products">
-  <div class="products-header">
-    <div class="reveal">
-      <span class="sec-label">Shop Now</span>
-      <h2 class="sec-title">The<br/>Collection</h2>
-    </div>
-    <a href="#" class="view-all reveal" data-delay="2">View All &rarr;</a>
-  </div>
-
-  <div class="product-layout">
-
-    <!-- Main card — Heritage Jersey -->
-    <div class="p-card p-card-main reveal-left">
-      <div class="p-img-wrap">
-        <div class="p-img-bg"></div>
-        <img src="photo_2026-04-24_18-42-59.jpg" alt="Heritage Jersey No. 01" />
-        <div class="p-overlay"></div>
-      </div>
-      <span class="p-badge badge-ltd">Limited</span>
-      <button class="p-shop-btn">Add to Cart</button>
-      <div class="p-info">
-        <div class="p-collection">Collection 01</div>
-        <div class="p-name">Heritage Jersey No. 01</div>
-        <div class="p-price">$185 USD</div>
-      </div>
-    </div>
-
-    <!-- Classic Polo -->
-    <div class="p-card reveal" data-delay="1">
-      <div class="p-img-wrap">
-        <div class="p-img-bg"></div>
-        <img src="photo_2026-04-24_18-42-51.jpg" alt="Classic Polo No. 02" />
-        <div class="p-overlay"></div>
-      </div>
-      <button class="p-shop-btn">Add to Cart</button>
-      <div class="p-info">
-        <div class="p-collection">Collection 02</div>
-        <div class="p-name">Classic Polo No. 02</div>
-        <div class="p-price">$165 USD</div>
-      </div>
-    </div>
-
-    <!-- Flame Vest -->
-    <div class="p-card reveal" data-delay="2">
-      <div class="p-img-wrap">
-        <div class="p-img-bg"></div>
-        <img src="photo_2026-04-24_18-42-36.jpg" alt="Flame Vest" />
-        <div class="p-overlay"></div>
-      </div>
-      <span class="p-badge badge-new">New</span>
-      <button class="p-shop-btn">Add to Cart</button>
-      <div class="p-info">
-        <div class="p-collection">Flame Series</div>
-        <div class="p-name">Flame Vest</div>
-        <div class="p-price">$195 USD</div>
-      </div>
-    </div>
-
+  <div class="intro-r rv" data-d="2">
+    <p>We don't make clothes. We make <em>statements</em>. Every thread, every stitch — drawn from global culture, art, and the raw language of the streets.</p>
+    <p class="sub">AURÉIZ is for those who wear their identity without apology. Est. 2024. Born bold. Stay original.</p>
   </div>
 </section>
 
-<!-- FEATURE STRIP — Heritage Jersey Spotlight -->
-<section class="feature-strip">
-  <img src="photo_2026-04-24_18-42-59.jpg" alt="Heritage Jersey" class="feature-strip-img" />
-  <div class="feature-strip-overlay"></div>
-  <div class="feature-strip-content reveal-left">
-    <span class="sec-label">Signature Piece</span>
-    <h2 class="feature-strip-title">Heritage<br/>Jersey<br/>No. 01</h2>
-    <p class="feature-strip-desc">
-      Camels, roses, palm trees and a crown crest — a cultural tapestry stitched into premium jersey fabric. This is not just a shirt. This is heritage.
-    </p>
-    <div class="feature-price-row">
-      <div class="feature-price">$185</div>
-      <a href="#" class="btn-fill">Shop Now</a>
+<!-- SHOP -->
+<section class="shop" id="shop">
+  <div class="shop-head">
+    <div class="rv">
+      <span class="slbl">Shop Now</span>
+      <h2 class="stitle">The<br/>Collection</h2>
+    </div>
+    <a href="#" class="va rv" data-d="2">View All &rarr;</a>
+  </div>
+
+  <!-- FILTER TABS -->
+  <div class="filter-bar">
+    <button class="ftab active" data-f="all">All Pieces</button>
+    <button class="ftab" data-f="men">Men</button>
+    <button class="ftab" data-f="women">Women</button>
+    <button class="ftab" data-f="sets">Sets &amp; Tracksuits</button>
+    <button class="ftab" data-f="bottoms">Bottoms</button>
+  </div>
+
+  <!-- PRODUCT GRID -->
+  <div class="pgrid" id="pgrid">
+
+    <!-- Purple Define Your Era Jersey — HERO WIDE -->
+    <div class="pc wide tall" data-cat="men">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 40%,rgba(107,47,191,.3),transparent 65%)"></div>
+      <img src="IMG-20260507-WA0016(2).jpg" alt="Define Your Era Jersey" style="object-fit:contain;padding:40px 30px"/>
+      <div class="pc-overlay"></div>
+      <span class="pc-badge b-new">New</span>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Signature — Men</div>
+        <div class="pc-name">Define Your Era Jersey</div>
+        <div class="pc-price">$185 USD</div>
+      </div>
+    </div>
+
+    <!-- Heritage Jersey No. 01 -->
+    <div class="pc" data-cat="men">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 40%,rgba(50,120,50,.25),transparent 65%)"></div>
+      <img src="IMG-20260321-WA0000(1).jpg" alt="Heritage Jersey No.01" style="object-fit:contain;padding:30px 24px"/>
+      <div class="pc-overlay"></div>
+      <span class="pc-badge b-ltd">Limited</span>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Collection 01 — Men</div>
+        <div class="pc-name">Heritage Jersey No. 01</div>
+        <div class="pc-price">$185 USD</div>
+      </div>
+    </div>
+
+    <!-- Black Flame Quarter-Zip -->
+    <div class="pc" data-cat="men">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 40%,rgba(196,163,90,.18),transparent 65%)"></div>
+      <img src="IMG-20260512-WA0008(1).jpg" alt="Flame Quarter-Zip" style="object-fit:contain;padding:20px 16px"/>
+      <div class="pc-overlay"></div>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Flame Series — Men</div>
+        <div class="pc-name">Flame Quarter-Zip</div>
+        <div class="pc-price">$145 USD</div>
+      </div>
+    </div>
+
+    <!-- Graphic Tee -->
+    <div class="pc" data-cat="men">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 40%,rgba(107,47,191,.18),transparent 65%)"></div>
+      <img src="IMG-20260512-WA0035.jpg" alt="Graphic Tee" style="object-fit:contain;padding:24px 20px"/>
+      <div class="pc-overlay"></div>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Essentials — Men</div>
+        <div class="pc-name">Define Your Era Tee</div>
+        <div class="pc-price">$85 USD</div>
+      </div>
+    </div>
+
+    <!-- Long Sleeve Definition Tee -->
+    <div class="pc" data-cat="men">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 40%,rgba(196,163,90,.15),transparent 65%)"></div>
+      <img src="IMG-20260512-WA0052.jpg" alt="Definition Long Sleeve" style="object-fit:contain;padding:20px 16px"/>
+      <div class="pc-overlay"></div>
+      <span class="pc-badge b-new">New</span>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Essentials — Men</div>
+        <div class="pc-name">Definition Long Sleeve</div>
+        <div class="pc-price">$125 USD</div>
+      </div>
+    </div>
+
+    <!-- Long Sleeve Polo No.02 -->
+    <div class="pc" data-cat="men">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 50%,rgba(196,163,90,.18),transparent 65%)"></div>
+      <img src="IMG-20260512-WA0036.jpg" alt="Long Sleeve Polo No.02" style="object-fit:contain;padding:24px 20px"/>
+      <div class="pc-overlay"></div>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Collection 02 — Men</div>
+        <div class="pc-name">Long Sleeve Polo No. 02</div>
+        <div class="pc-price">$155 USD</div>
+      </div>
+    </div>
+
+    <!-- Denim Shorts -->
+    <div class="pc" data-cat="bottoms">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 40%,rgba(107,47,191,.2),transparent 65%)"></div>
+      <img src="IMG-20260512-WA0037.jpg" alt="AUREIZ Denim Shorts" style="object-fit:contain;padding:24px 20px"/>
+      <div class="pc-overlay"></div>
+      <span class="pc-badge b-new">New</span>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Bottoms</div>
+        <div class="pc-name">AUREIZ Denim Shorts</div>
+        <div class="pc-price">$135 USD</div>
+      </div>
+    </div>
+
+    <!-- Pink Lace-up Polo (Women) -->
+    <div class="pc" data-cat="women">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 40%,rgba(220,50,130,.22),transparent 65%)"></div>
+      <img src="IMG-20260509-WA0005(1).jpg" alt="Pink Lace-up Polo" style="object-fit:contain;padding:30px 24px;background:#f8f8f8"/>
+      <div class="pc-overlay"></div>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Women's Collection</div>
+        <div class="pc-name">Lace-Up Polo</div>
+        <div class="pc-price">$110 USD</div>
+      </div>
+    </div>
+
+    <!-- Womens Bodysuit - white bg -->
+    <div class="pc" data-cat="women">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 40%,rgba(180,30,30,.22),transparent 65%)"></div>
+      <img src="IMG-20260512-WA0024(1).jpg" alt="AUREIZ Bodysuit" style="object-fit:contain;padding:24px;background:#f9f9f9"/>
+      <div class="pc-overlay"></div>
+      <span class="pc-badge b-hot">Hot</span>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Women's Collection</div>
+        <div class="pc-name">Bodysuit — Red / Black</div>
+        <div class="pc-price">$95 USD</div>
+      </div>
+    </div>
+
+    <!-- Magenta Flame Vest -->
+    <div class="pc" data-cat="women">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 40%,rgba(180,30,180,.28),transparent 65%)"></div>
+      <img src="photo_2026-04-24_18-42-36.jpg" alt="Flame Vest" style="object-fit:contain;padding:30px 24px"/>
+      <div class="pc-overlay"></div>
+      <span class="pc-badge b-ltd">Limited</span>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Flame Series</div>
+        <div class="pc-name">Flame Vest</div>
+        <div class="pc-price">$195 USD</div>
+      </div>
+    </div>
+
+    <!-- Black/Grey Tracksuit Set -->
+    <div class="pc" data-cat="sets">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 40%,rgba(100,100,100,.2),transparent 65%)"></div>
+      <img src="IMG-20260512-WA0007(1).jpg" alt="Tracksuit Set" style="object-fit:contain;padding:20px 16px"/>
+      <div class="pc-overlay"></div>
+      <span class="pc-badge b-new">Set</span>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Sets — Men</div>
+        <div class="pc-name">Zip Top + Cargo Set</div>
+        <div class="pc-price">$220 USD</div>
+      </div>
+    </div>
+
+    <!-- Track Jacket + Flare Pants -->
+    <div class="pc" data-cat="sets">
+      <div class="pc-glow" style="background:radial-gradient(ellipse at 50% 40%,rgba(100,100,100,.2),transparent 65%)"></div>
+      <img src="IMG-20260512-WA0018(1).jpg" alt="Track Jacket Set" style="object-fit:contain;padding:20px 16px"/>
+      <div class="pc-overlay"></div>
+      <span class="pc-badge b-new">Set</span>
+      <button class="pc-btn">Add to Cart</button>
+      <div class="pc-info">
+        <div class="pc-col">Sets — Men</div>
+        <div class="pc-name">Track Jacket + Flare Set</div>
+        <div class="pc-price">$235 USD</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FEATURE STRIP — Define Your Era -->
+<section class="fstrip">
+  <img src="IMG-20260507-WA0016(2).jpg" alt="Define Your Era"/>
+  <div class="fstrip-over"></div>
+  <div class="fstrip-c rl">
+    <span class="slbl">Hero Piece — 2026</span>
+    <h2 class="fstrip-title">Define<br/>Your Era<br/>Jersey</h2>
+    <p class="fstrip-desc">The statement piece of 2026. Purple colorway with black flame graphics, star logo, and the AURÉIZ wordmark. This is identity made visible.</p>
+    <div class="fstrip-row">
+      <div class="fstrip-price">$185</div>
+      <a href="#" class="btn-w">Shop Now</a>
     </div>
   </div>
 </section>
 
-<!-- DUO GRID -->
-<div class="duo-grid">
-  <!-- Polo -->
-  <div class="duo-card reveal-left">
-    <div class="duo-bg"></div>
-    <img src="photo_2026-04-24_18-42-51.jpg" alt="Classic Polo" />
-    <div class="duo-overlay"></div>
-    <div class="duo-content">
-      <div class="duo-tag">Collection 02</div>
-      <div class="duo-name">Classic Polo No. 02</div>
-      <div class="duo-price">$165 USD</div>
-      <a href="#" class="duo-btn">Shop Now</a>
+<!-- WOMEN'S SECTION -->
+<section class="womens" id="womens">
+  <div class="rv" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:20px">
+    <div>
+      <span class="slbl">Women's Collection</span>
+      <h2 class="stitle">Made<br/>For Her</h2>
+    </div>
+    <a href="#" class="va">View All &rarr;</a>
+  </div>
+  <div class="womens-grid">
+
+    <!-- Pink Polo -->
+    <div class="wc rv">
+      <img src="IMG-20260509-WA0005(1).jpg" alt="Lace-Up Polo" style="background:#f9f9f9;object-fit:contain;padding:36px"/>
+      <div class="wc-over"></div>
+      <button class="wc-btn">Shop Now</button>
+      <div class="wc-info">
+        <div class="wc-col">Women's — Tops</div>
+        <div class="wc-name">Lace-Up Polo</div>
+        <div class="wc-price">$110 USD</div>
+      </div>
+    </div>
+
+    <!-- Bodysuit white bg -->
+    <div class="wc rv" data-d="1">
+      <img src="IMG-20260512-WA0024(1).jpg" alt="Bodysuit" style="background:#f9f9f9;object-fit:contain;padding:28px"/>
+      <div class="wc-over"></div>
+      <span class="pc-badge b-hot" style="position:absolute;top:18px;left:18px;z-index:3">Hot</span>
+      <button class="wc-btn">Shop Now</button>
+      <div class="wc-info">
+        <div class="wc-col">Women's — Bodysuits</div>
+        <div class="wc-name">Bodysuit — Red / Black</div>
+        <div class="wc-price">$95 USD</div>
+      </div>
+    </div>
+
+    <!-- Bodysuit styled -->
+    <div class="wc rv" data-d="2">
+      <img src="IMG-20260512-WA0038.jpg" alt="Bodysuit Styled" style="object-fit:cover"/>
+      <div class="wc-over"></div>
+      <button class="wc-btn">Shop Now</button>
+      <div class="wc-info">
+        <div class="wc-col">Women's — Campaign</div>
+        <div class="wc-name">Bodysuit — Styled Look</div>
+        <div class="wc-price">$95 USD</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SETS SECTION -->
+<section class="sets" id="sets">
+  <div class="sets-head">
+    <div class="rv">
+      <span class="slbl">Sets &amp; Tracksuits</span>
+      <h2 class="stitle">Full<br/>Looks</h2>
+    </div>
+    <a href="#" class="va rv" data-d="2">View All &rarr;</a>
+  </div>
+  <div class="sets-grid">
+    <div class="sc2 rl">
+      <img src="IMG-20260512-WA0007(1).jpg" alt="Zip Top + Cargo Set" style="object-fit:contain;padding:32px 24px"/>
+      <div class="sc2-over"></div>
+      <div class="sc2-info">
+        <div class="sc2-tag">Men's Sets</div>
+        <div class="sc2-name">Zip Top + Cargo Set</div>
+        <div class="sc2-price">$220 USD</div>
+        <a href="#" class="sc2-btn">Shop Now</a>
+      </div>
+    </div>
+    <div class="sc2 rr">
+      <img src="IMG-20260512-WA0018(1).jpg" alt="Track Jacket + Flare Set" style="object-fit:contain;padding:28px 20px"/>
+      <div class="sc2-over"></div>
+      <div class="sc2-info">
+        <div class="sc2-tag">Men's Sets</div>
+        <div class="sc2-name">Track Jacket + Flare Set</div>
+        <div class="sc2-price">$235 USD</div>
+        <a href="#" class="sc2-btn">Shop Now</a>
+      </div>
     </div>
   </div>
-  <!-- Flame Vest -->
-  <div class="duo-card reveal-right">
-    <div class="duo-bg"></div>
-    <img src="photo_2026-04-24_18-42-36.jpg" alt="Flame Vest" />
-    <div class="duo-overlay"></div>
-    <div class="duo-content">
-      <div class="duo-tag">Flame Series</div>
-      <div class="duo-name">Flame Vest</div>
-      <div class="duo-price">$195 USD</div>
-      <a href="#" class="duo-btn">Shop Now</a>
-    </div>
-  </div>
-</div>
+</section>
 
 <!-- MANIFESTO -->
-<section class="manifesto">
-  <div class="manifesto-bg-text">AURÉIZ</div>
-  <div class="manifesto-glow"></div>
-  <div class="manifesto-inner reveal">
-    <div class="manifesto-dash"></div>
-    <blockquote class="manifesto-quote">
-      "Clothing is the first language. Make sure yours says something <strong>worth hearing</strong>."
-    </blockquote>
-    <p class="manifesto-attr">— AURÉIZ, Inaugural Collection 2026</p>
+<section class="mani">
+  <div class="mani-bg">AURÉIZ</div>
+  <div class="mani-glow"></div>
+  <div class="mani-inner rv">
+    <div class="mani-dash"></div>
+    <blockquote class="mani-q">"Clothing is the first language. Make sure yours says something <strong>worth hearing.</strong>"</blockquote>
+    <p class="mani-attr">— AURÉIZ, Inaugural Collection 2026</p>
   </div>
 </section>
 
 <!-- ABOUT -->
 <section class="about" id="about">
-  <div class="about-visual reveal-left">
-    <img src="photo_2026-04-24_18-43-09.jpg" alt="AURÉIZ Logo" />
-    <div class="about-visual-overlay"></div>
+  <div class="about-vis rl">
+    <img src="photo_2026-04-24_18-43-09.jpg" alt="AURÉIZ Logo"/>
+    <div class="about-vis-glow"></div>
   </div>
-  <div class="about-content reveal-right">
-    <span class="sec-label">Our Story</span>
-    <h2 class="sec-title">Born From<br/>Culture</h2>
-    <p class="about-body">
-      AURÉIZ was born from a desire to create clothing that carries meaning beyond the surface. Each piece is a canvas — drawing from global culture, art, and raw identity to produce garments that feel as powerful as they look.
-    </p>
-    <p class="about-body">
-      From the dragon-flame motifs of the Flame Series to the ornate cultural tapestry of the Heritage Jersey, every stitch is intentional. We build for those who refuse to be ordinary.
-    </p>
+  <div class="about-c rr">
+    <span class="slbl">Our Story</span>
+    <h2 class="stitle">Born From<br/>Culture</h2>
+    <p class="about-body">AURÉIZ was born from a desire to create clothing that carries meaning beyond fabric. Each piece is a canvas — drawing from global culture, art, and identity to produce garments that feel as powerful as they look.</p>
+    <p class="about-body" style="margin-top:0">From the flame motifs to the cultural tapestry of the Heritage Jersey, every stitch is intentional. We build for those who refuse to be ordinary.</p>
     <div class="about-pill">Premium Craftsmanship</div>
-    <div class="about-pill" style="margin-top:10px;">Limited Edition Releases</div>
-    <div style="margin-top:36px;">
-      <a href="#nl" class="btn-outline">Get Early Access</a>
-    </div>
+    <div class="about-pill" style="margin-top:10px">Limited Edition Releases</div>
+    <div class="about-pill" style="margin-top:10px">Men &amp; Women</div>
+    <div style="margin-top:36px"><a href="#nl" class="btn-o">Get Early Access</a></div>
   </div>
 </section>
 
+<!-- EST STRIP -->
+<div class="est-strip">
+  <div class="est-item"><div class="est-v">12+</div><div class="est-l">Pieces in Collection</div></div>
+  <div class="est-item"><div class="est-v">100%</div><div class="est-l">Original Design</div></div>
+  <div class="est-item"><div class="est-v">Ltd.</div><div class="est-l">Each Edition</div></div>
+  <div class="est-item"><div class="est-v">M&amp;W</div><div class="est-l">Men &amp; Women</div></div>
+  <div class="est-item"><div class="est-v">2024</div><div class="est-l">Est. Year</div></div>
+</div>
+
 <!-- NEWSLETTER -->
-<section class="newsletter" id="nl">
+<section class="nl" id="nl">
   <div class="nl-glow"></div>
-  <div class="nl-inner">
-    <div class="nl-badge reveal">Exclusive Drop Access</div>
-    <h2 class="nl-title reveal" data-delay="1">Get Early<br/>Access</h2>
-    <p class="nl-sub reveal" data-delay="2">First to know when pieces drop. No spam.</p>
-    <form class="nl-form reveal" data-delay="3" onsubmit="handleSub(event)">
-      <input type="email" class="nl-input" placeholder="Enter your email address" required />
+  <div class="nl-in">
+    <div class="nl-badge rv">Exclusive Drop Access</div>
+    <h2 class="nl-title rv" data-d="1">Get Early<br/>Access</h2>
+    <p class="nl-sub rv" data-d="2">First to know when pieces drop.</p>
+    <form class="nl-form rv" data-d="3" onsubmit="handleSub(event)">
+      <input type="email" class="nl-inp" placeholder="Enter your email address" required/>
       <button type="submit" class="nl-btn">Join Now</button>
     </form>
-    <p class="nl-note reveal" data-delay="4">Drops, previews & exclusive community offers.</p>
+    <p class="nl-note rv" data-d="4">Drops, previews &amp; exclusive community offers. No spam.</p>
   </div>
 </section>
 
 <!-- FOOTER -->
 <footer id="contact">
-  <div class="footer-main">
+  <div class="ft-main">
     <div>
-      <span class="footer-logo">AURÉIZ</span>
-      <p class="footer-tagline">Premium streetwear born from culture. Crafted for the bold.</p>
-      <div class="footer-socials">
+      <span class="ft-logo">AURÉIZ</span>
+      <p class="ft-tag">Premium streetwear born from culture. Crafted for the bold. Est. 2024.</p>
+      <div class="ft-soc">
         <a href="#" class="soc" title="Instagram">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-          </svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
         </a>
         <a href="#" class="soc" title="TikTok">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/>
-          </svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
         </a>
         <a href="#" class="soc" title="X">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-          </svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
         </a>
         <a href="#" class="soc" title="WhatsApp">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-          </svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
         </a>
       </div>
     </div>
-    <div class="footer-col">
+    <div class="ft-col">
       <h5>Shop</h5>
       <ul>
         <li><a href="#">All Pieces</a></li>
         <li><a href="#">New Arrivals</a></li>
-        <li><a href="#">Heritage Jersey</a></li>
-        <li><a href="#">Classic Polo</a></li>
-        <li><a href="#">Flame Series</a></li>
+        <li><a href="#">Jerseys</a></li>
+        <li><a href="#">Sets &amp; Tracksuits</a></li>
+        <li><a href="#">Women's</a></li>
+        <li><a href="#">Bottoms</a></li>
       </ul>
     </div>
-    <div class="footer-col">
+    <div class="ft-col">
       <h5>Brand</h5>
       <ul>
         <li><a href="#">Our Story</a></li>
@@ -1186,7 +780,7 @@
         <li><a href="#">Press</a></li>
       </ul>
     </div>
-    <div class="footer-col">
+    <div class="ft-col">
       <h5>Support</h5>
       <ul>
         <li><a href="#">Sizing Guide</a></li>
@@ -1197,93 +791,76 @@
       </ul>
     </div>
   </div>
-  <div class="footer-bottom">
+  <div class="ft-bot">
     <p>&copy; 2026 AURÉIZ. All rights reserved.</p>
-    <div class="footer-bottom-links">
-      <a href="#">Privacy</a>
-      <a href="#">Terms</a>
-      <a href="#">Cookies</a>
+    <div class="ft-bot-links">
+      <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a>
     </div>
   </div>
 </footer>
 
 <script>
-  /* ── PRELOADER ── */
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      document.getElementById('preloader').classList.add('done');
-    }, 1800);
+  /* PRELOADER */
+  window.addEventListener('load',()=>setTimeout(()=>document.getElementById('pre').classList.add('out'),1900));
+
+  /* CURSOR */
+  const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+  (function animC(){rx+=(mx-rx)*.11;ry+=(my-ry)*.11;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animC)})();
+  document.querySelectorAll('a,button,input').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cur.classList.add('h');ring.classList.add('h')});
+    el.addEventListener('mouseleave',()=>{cur.classList.remove('h');ring.classList.remove('h')});
   });
 
-  /* ── CURSOR ── */
-  const cur = document.getElementById('cur');
-  const ring = document.getElementById('curRing');
-  let mx = 0, my = 0, rx = 0, ry = 0;
+  /* NAV */
+  const nav=document.getElementById('nav');
+  window.addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>60));
 
-  document.addEventListener('mousemove', e => {
-    mx = e.clientX; my = e.clientY;
-    cur.style.left = mx + 'px'; cur.style.top = my + 'px';
-  });
-  (function animCursor() {
-    rx += (mx - rx) * .11;
-    ry += (my - ry) * .11;
-    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-    requestAnimationFrame(animCursor);
-  })();
+  /* HAMBURGER */
+  document.getElementById('ham').addEventListener('click',()=>document.getElementById('mobNav').classList.add('open'));
+  document.getElementById('mobX').addEventListener('click',closeMob);
+  function closeMob(){document.getElementById('mobNav').classList.remove('open')}
 
-  document.querySelectorAll('a,button,input').forEach(el => {
-    el.addEventListener('mouseenter', () => { cur.classList.add('hover'); ring.classList.add('hover'); });
-    el.addEventListener('mouseleave', () => { cur.classList.remove('hover'); ring.classList.remove('hover'); });
-  });
+  /* SCROLL REVEAL */
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+  },{threshold:.1,rootMargin:'0px 0px -48px 0px'});
+  document.querySelectorAll('.rv,.rl,.rr').forEach(el=>io.observe(el));
 
-  /* ── NAV SCROLL ── */
-  const nav = document.getElementById('nav');
-  window.addEventListener('scroll', () => {
-    nav.classList.toggle('scrolled', window.scrollY > 60);
-  });
-
-  /* ── HAMBURGER ── */
-  document.getElementById('ham').addEventListener('click', () => {
-    document.getElementById('mobileNav').classList.add('open');
-  });
-  document.getElementById('mobileClose').addEventListener('click', closeMob);
-  function closeMob() { document.getElementById('mobileNav').classList.remove('open'); }
-
-  /* ── SCROLL REVEAL ── */
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  /* FILTER TABS */
+  const tabs=document.querySelectorAll('.ftab');
+  const cards=document.querySelectorAll('#pgrid .pc');
+  tabs.forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      tabs.forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      const f=tab.dataset.f;
+      cards.forEach(c=>{
+        const show=f==='all'||c.dataset.cat===f;
+        c.style.display=show?'':'none';
+      });
     });
-  }, { threshold: 0.1, rootMargin: '0px 0px -48px 0px' });
+  });
 
-  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => io.observe(el));
+  /* PARALLAX HERO */
+  const hImg=document.querySelector('.hero-r img');
+  window.addEventListener('scroll',()=>{
+    if(scrollY<window.innerHeight&&hImg)hImg.style.transform=`scale(1) translateY(${scrollY*.1}px)`;
+  });
 
-  /* ── NEWSLETTER ── */
-  function handleSub(e) {
+  /* NEWSLETTER */
+  function handleSub(e){
     e.preventDefault();
-    const btn = e.target.querySelector('.nl-btn');
-    const inp = e.target.querySelector('.nl-input');
-    btn.textContent = "You're In ✓";
-    btn.style.background = '#C4A35A';
-    inp.value = '';
-    setTimeout(() => { btn.textContent = 'Join Now'; btn.style.background = ''; }, 4000);
+    const btn=e.target.querySelector('.nl-btn'),inp=e.target.querySelector('.nl-inp');
+    btn.textContent="You're In ✓";btn.style.background='#C4A35A';
+    inp.value='';
+    setTimeout(()=>{btn.textContent='Join Now';btn.style.background=''},4500);
   }
 
-  /* ── PARALLAX HERO IMAGE ── */
-  const heroImg = document.querySelector('.hero-right img');
-  window.addEventListener('scroll', () => {
-    const s = window.scrollY;
-    if (s < window.innerHeight && heroImg) {
-      heroImg.style.transform = `translateY(${s * .12}px)`;
-    }
-  });
-
-  /* PAGE FADE IN */
-  document.body.style.opacity = '0';
-  window.addEventListener('load', () => {
-    document.body.style.transition = 'opacity .5s ease';
-    document.body.style.opacity = '1';
-  });
+  /* PAGE FADE */
+  document.body.style.opacity='0';
+  window.addEventListener('load',()=>{document.body.style.transition='opacity .5s';document.body.style.opacity='1'});
 </script>
 </body>
 </html>
